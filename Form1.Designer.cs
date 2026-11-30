@@ -68,6 +68,7 @@
             btnGoruntuSec.TabIndex = 3;
             btnGoruntuSec.Text = "Görüntü Seç";
             btnGoruntuSec.UseVisualStyleBackColor = true;
+            btnGoruntuSec.Click += btnGoruntuSec_Click;
             // 
             // btnKameraDurdur
             // 
