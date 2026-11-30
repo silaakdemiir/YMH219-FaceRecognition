@@ -1,12 +1,13 @@
 using OpenCvSharp;
 using OpenCvSharp.Extensions;
+using OpenCvSharp.Face;
 
 namespace YMH219_FaceRecognition
 {
     public partial class Form1 : Form
     {
-        VideoCapture kamera;          // kamerayı tutar
-        CascadeClassifier yuzBulucu;  // yüzü bulan nesne
+        VideoCapture kamera;
+        CascadeClassifier yuzBulucu;
         System.Windows.Forms.Timer zamanlayici = new System.Windows.Forms.Timer();
 
         public Form1()
@@ -88,19 +89,15 @@ namespace YMH219_FaceRecognition
                 return;
             }
 
-
             Mat gri = new Mat();
             Cv2.CvtColor(kare, gri, ColorConversionCodes.BGR2GRAY);
 
-
             Rect[] yuzler = yuzBulucu.DetectMultiScale(gri, 1.1, 5);
-
 
             foreach (Rect yuz in yuzler)
             {
                 Cv2.Rectangle(kare, yuz, Scalar.LimeGreen, 2);
             }
-
 
             pictureBox1.Image = BitmapConverter.ToBitmap(kare);
 
@@ -113,9 +110,63 @@ namespace YMH219_FaceRecognition
             KameraDurdur();
         }
 
-        private void Form1_FormClosing_1(object sender, FormClosingEventArgs e)
+        private void btnOrnekEkle_Click(object sender, EventArgs e)
         {
+            string kisiAdi = txtEtiket.Text.Trim();
 
+            if (kisiAdi == "")
+            {
+                MessageBox.Show("Önce kişi adını yazın.");
+                return;
+            }
+
+            if (kamera == null)
+            {
+                MessageBox.Show("Önce kamerayı başlatın.");
+                return;
+            }
+
+            Mat kare = new Mat();
+            kamera.Read(kare);
+
+            if (kare.Empty())
+            {
+                kare.Dispose();
+                return;
+            }
+
+            Mat gri = new Mat();
+            Cv2.CvtColor(kare, gri, ColorConversionCodes.BGR2GRAY);
+
+            Rect[] yuzler = yuzBulucu.DetectMultiScale(gri, 1.1, 5);
+
+            if (yuzler.Length != 1)
+            {
+                lblDurum.Text = "Durum : Karede tam 1 yüz olmalı!";
+                MessageBox.Show("Karede tam 1 yüz olmalı. Bulunan yüz sayısı: " + yuzler.Length);
+                kare.Dispose();
+                gri.Dispose();
+                return;
+            }
+
+            Mat yuz = new Mat(gri, yuzler[0]);
+            Mat kucukYuz = new Mat();
+            Cv2.Resize(yuz, kucukYuz, new OpenCvSharp.Size(200, 200));
+
+            string klasor = Application.StartupPath + "\\Yuzler";
+            Directory.CreateDirectory(klasor);
+
+            int sayi = Directory.GetFiles(klasor, kisiAdi + "_*.jpg").Length + 1;
+            string dosyaYolu = klasor + "\\" + kisiAdi + "_" + sayi + ".jpg";
+
+            Cv2.ImWrite(dosyaYolu, kucukYuz);
+
+            lblDurum.Text = "Durum : " + kisiAdi + " için örnek " + sayi + " kaydedildi";
+
+            kare.Dispose();
+            gri.Dispose();
+            yuz.Dispose();
+            kucukYuz.Dispose();
         }
     }
 }

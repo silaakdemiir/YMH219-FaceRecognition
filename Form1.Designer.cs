@@ -95,6 +95,7 @@
             btnOrnekEkle.TabIndex = 6;
             btnOrnekEkle.Text = "Örnek Yüz Ekle";
             btnOrnekEkle.UseVisualStyleBackColor = true;
+            btnOrnekEkle.Click += btnOrnekEkle_Click;
             // 
             // btnEgit
             // 
@@ -139,7 +140,7 @@
             Controls.Add(pictureBox1);
             Name = "Form1";
             Text = "Yüz Tanıma";
-            FormClosing += Form1_FormClosing_1;
+            FormClosing += Form1_FormClosing;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ResumeLayout(false);
             PerformLayout();
