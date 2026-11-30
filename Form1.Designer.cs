@@ -105,6 +105,7 @@
             btnEgit.TabIndex = 7;
             btnEgit.Text = "Modeli Eğit";
             btnEgit.UseVisualStyleBackColor = true;
+            btnEgit.Click += btnModelEgit_Click;
             // 
             // lblSonuc
             // 
